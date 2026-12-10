@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咖啡&甜點收藏展示 — 精品咖啡與甜點巡禮</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233A2E28'/%3E%3Cellipse cx='32' cy='32' rx='14' ry='19' transform='rotate(-25 32 32)' fill='%23D4A359'/%3E%3Cpath d='M25 18c6 8 4 20 14 28' fill='none' stroke='%233A2E28' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 引入手繪溫潤圓體與手寫英文字體 -->
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Noto+Serif+TC:wght@600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <style>
+    :root {
+      --bg-paper: #FAF5EB;
+      --bg-surface: #FFFDF9;
+      --bg-oat: #F2E9D8;
+      --bg-oat-hover: #E8DCC6;
+      --ink-espresso: #3B2E26;
+      --ink-mocha: #68564B;
+      --ink-latte: #968478;
+      --accent-caramel: #C27838;
+      --accent-caramel-dark: #A35E24;
+      --gold-ring: #D99B38;
+      --gold-surface: #FFFBF0;
+      --danger-terracotta: #C24B3B;
+
+      /* 手繪不規則有機圓角與硬邊紙藝陰影 */
+      --sketch-radius-lg: 28px 18px 32px 20px / 20px 30px 18px 28px;
+      --sketch-radius-md: 18px 12px 20px 14px / 14px 18px 12px 20px;
+      --sketch-radius-sm: 12px 8px 14px 9px / 9px 12px 8px 14px;
+      --sketch-radius-pill: 255px 15px 225px 15px / 15px 225px 15px 255px;
+
+      --sketch-border: 2px solid var(--ink-espresso);
+      --sketch-border-soft: 1.8px solid rgba(59, 46, 38, 0.35);
+      --sketch-shadow: 4px 5px 0px rgba(59, 46, 38, 0.14);
+      --sketch-shadow-sm: 2px 3px 0px rgba(59, 46, 38, 0.16);
+      --sketch-shadow-btn: 3px 4px 0px var(--ink-espresso);
+      --sketch-shadow-modal: 6px 8px 0px rgba(59, 46, 38, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      /* 細膩的手繪速寫本紙張網點紋理 */
+      background-image: radial-gradient(rgba(59, 46, 38, 0.065) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink-espresso);
+      line-height: 1.65;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 頁首排版 */
+    .header {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 48px 28px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .header-title-group h1 {
+      font-family: 'Zen Maru Gothic', 'Noto Serif TC', sans-serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      color: var(--ink-espresso);
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      position: relative;
+      display: inline-block;
+    }
+
+    /* 標題下方手繪色鉛筆螢光底線 */
+    .header-title-group h1::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -4px;
+      bottom: 2px;
+      height: 10px;
+      background-color: rgba(217, 155, 56, 0.35);
+      border-radius: var(--sketch-radius-pill);
+      z-index: -1;
+      transform: rotate(-0.6deg);
+    }
+
+    .header-title-group p {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--ink-mocha);
+      margin-bottom: 14px;
+    }
+
+    .header-note {
+      display: inline-block;
+      font-family: 'Kalam', cursive;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-espresso);
+      background-color: var(--bg-oat);
+      padding: 5px 18px;
+      border: 1.5px dashed var(--ink-mocha);
+      border-radius: var(--sketch-radius-pill);
+      transform: rotate(-1deg);
+    }
+
+    .btn-add-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background-color: var(--accent-caramel);
+      color: #FFFFFF;
+      border: var(--sketch-border);
+      border-radius: var(--sketch-radius-pill);
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: var(--sketch-shadow-btn);
+      transition: background-color 0.18s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-add-trigger:hover {
+      background-color: var(--accent-caramel-dark);
+      transform: translate(-1px, -2px) rotate(-0.8deg);
+      box-shadow: 4px 6px 0px var(--ink-espresso);
+    }
+
+    .btn-add-trigger:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-espresso);
+    }
+
+    /* 全幅主容器 */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .gallery-panel {
+      background-color: var(--bg-surface);
+      border: var(--sketch-border);
+      border-radius: var(--sketch-radius-lg);
+      padding: 32px;
+      box-shadow: var(--sketch-shadow);
+    }
+
+    /* 畫報頂部工具列 */
+    .gallery-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
+      margin-bottom: 24px;
+      border-bottom: 2px dashed rgba(59, 46, 38, 0.22);
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .panel-title {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink-espresso);
+    }
+
+    .inline-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background-color: var(--bg-paper);
+      padding: 6px 15px;
+      border: 1.5px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-pill);
+      box-shadow: 2px 2px 0px rgba(59, 46, 38, 0.12);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-mocha);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill strong {
+      font-family: 'Kalam', cursive;
+      font-size: 1.12rem;
+      color: var(--ink-espresso);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 分類篩選列 */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .filter-tag {
+      padding: 7px 17px;
+      border-radius: var(--sketch-radius-pill);
+      border: 1.6px solid var(--ink-espresso);
+      background-color: var(--bg-oat);
+      color: var(--ink-espresso);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--sketch-shadow-sm);
+      transition: all 0.15s;
+    }
+
+    .filter-tag:hover {
+      background-color: var(--bg-oat-hover);
+      transform: translateY(-1px);
+    }
+
+    .filter-tag.active {
+      background-color: var(--ink-espresso);
+      color: var(--bg-surface);
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px rgba(59, 46, 38, 0.3);
+    }
+
+    /* 全幅收藏卡片網格 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    /* 固定高度手繪卡片設計 */
+    .item-card {
+      background-color: var(--bg-surface);
+      border: var(--sketch-border);
+      border-radius: var(--sketch-radius-md);
+      overflow: hidden;
+      box-shadow: var(--sketch-shadow);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .item-card:hover {
+      transform: translate(-2px, -3px) rotate(0.35deg);
+      box-shadow: 6px 8px 0px rgba(59, 46, 38, 0.18);
+    }
+
+    /* 推薦程度高分項目（>= 4.5 分）：手繪麥穗金雙線框 */
+    .item-card.top-rated {
+      border: 2.5px solid var(--gold-ring);
+      box-shadow: 0 0 0 3px rgba(217, 155, 56, 0.22), 5px 6px 0px rgba(217, 155, 56, 0.38);
+      background-color: var(--gold-surface);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: var(--bg-oat);
+      border-bottom: var(--sketch-border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .item-card:hover .card-img-wrap img {
+      transform: scale(1.03);
+    }
+
+    .category-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background-color: var(--bg-surface);
+      color: var(--ink-espresso);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 13px;
+      border: 1.5px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-pill);
+      box-shadow: 2px 2px 0px var(--ink-espresso);
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* 標題固定單行省略，避免折行造成高度不一 */
+    .card-title {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--ink-espresso);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    /* 右上角編輯與刪除按鈕群組 */
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-action {
+      background-color: var(--bg-paper);
+      border: 1.4px solid transparent;
+      color: var(--ink-mocha);
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      border-radius: 50% 45% 55% 48%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .btn-icon-action:hover {
+      background-color: var(--bg-oat);
+      border-color: var(--ink-espresso);
+      color: var(--ink-espresso);
+      transform: scale(1.06);
+    }
+
+    .btn-icon-action.is-delete:hover {
+      background-color: #FDECE8;
+      border-color: var(--danger-terracotta);
+      color: var(--danger-terracotta);
+    }
+
+    /* 固定高度介紹區塊：收合為 2 行省略，展開維持同高度並可往下捲動 */
+    .card-desc {
+      font-size: 0.89rem;
+      color: var(--ink-mocha);
+      margin-bottom: 16px;
+      line-height: 1.65;
+      height: 3.3em; /* 精準鎖定 2 行高度 (1.65 * 2)，卡片總高度永不變形 */
+      word-break: break-word;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 0 4px;
+      transition: background-color 0.15s;
+    }
+
+    .card-desc:hover {
+      background-color: rgba(242, 233, 216, 0.55);
+    }
+
+    .card-desc.clamped {
+      display: -webkit-box;
+      -webkit-line-clamp:2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-desc.expanded {
+      display: block;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    /* 細緻低調的自訂捲軸 */
+    .card-desc.expanded::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .card-desc.expanded::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .card-desc.expanded::-webkit-scrollbar-thumb {
+      background-color: #C7B9A5;
+      border-radius: 4px;
+    }
+
+    .card-desc.expanded::-webkit-scrollbar-thumb:hover {
+      background-color: var(--ink-mocha);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1.5px dashed rgba(59, 46, 38, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-stars {
+      color: var(--gold-ring);
+      font-size: 1rem;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .score-num {
+      font-family: 'Kalam', cursive;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-espresso);
+      margin-left: 5px;
+    }
+
+    .btn-soft {
+      background-color: var(--bg-oat);
+      color: var(--ink-espresso);
+      border: 1.5px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-sm);
+      box-shadow: 2px 2px 0px var(--ink-espresso);
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-soft:hover {
+      background-color: var(--bg-oat-hover);
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--ink-espresso);
+    }
+
+    .btn-soft:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--ink-espresso);
+    }
+
+    /* 空資料畫面 */
+    .empty-state {
+      text-align: center;
+      padding: 72px 24px;
+      background-color: var(--bg-paper);
+      border: 2px dashed rgba(59, 46, 38, 0.35);
+      border-radius: var(--sketch-radius-md);
+    }
+
+    .empty-state h3 {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink-espresso);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 0.92rem;
+      color: var(--ink-mocha);
+    }
+
+    /* ================= 彈窗 Modal 樣式 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(42, 33, 28, 0.48);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background-color: var(--bg-surface);
+      background-image: radial-gradient(rgba(59, 46, 38, 0.04) 1px, transparent 1px);
+      background-size: 16px 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 2.5px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-lg);
+      padding: 30px;
+      box-shadow: var(--sketch-shadow-modal);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 2px dashed rgba(59, 46, 38, 0.22);
+    }
+
+    .modal-header h2 {
+      font-family: 'Zen Maru Gothic', sans-serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--ink-espresso);
+    }
+
+    .btn-modal-close {
+      background-color: var(--bg-oat);
+      border: 1.5px solid var(--ink-espresso);
+      box-shadow: 2px 2px 0px var(--ink-espresso);
+      width: 34px;
+      height: 34px;
+      border-radius: 52% 48% 46% 54%;
+      color: var(--ink-espresso);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .btn-modal-close:hover {
+      background-color: var(--bg-oat-hover);
+      transform: rotate(8deg);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink-espresso);
+    }
+
+    .required {
+      color: var(--danger-terracotta);
+      margin-left: 2px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.6px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-sm);
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--ink-espresso);
+      background-color: var(--bg-paper);
+      box-shadow: inset 1px 2px 0px rgba(59, 46, 38, 0.06);
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      box-shadow: 3px 3px 0px rgba(194, 120, 56, 0.35);
+    }
+
+    .form-control::placeholder {
+      color: var(--ink-latte);
+    }
+
+    /* 自訂圓角下拉選單 */
+    .custom-select-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .custom-select-trigger {
+      width: 100%;
+      padding: 11px 42px 11px 14px;
+      border: 1.6px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-sm);
+      background-color: var(--bg-paper);
+      color: var(--ink-espresso);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .custom-select-trigger:hover {
+      background-color: var(--bg-oat);
+    }
+
+    .custom-select-trigger.is-open {
+      background-color: #FFFFFF;
+      box-shadow: 3px 3px 0px rgba(194, 120, 56, 0.35);
+    }
+
+    .custom-select-trigger .placeholder-text {
+      color: var(--ink-latte);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%) rotate(0deg);
+      color: var(--ink-espresso);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .custom-select-trigger.is-open .select-arrow {
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .custom-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 100%;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-md);
+      padding: 6px;
+      box-shadow: 4px 5px 0px rgba(59, 46, 38, 0.18);
+      z-index: 120;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .custom-select-option {
+      padding: 9px 12px;
+      border-radius: var(--sketch-radius-sm);
+      font-size: 0.9rem;
+      color: var(--ink-espresso);
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .custom-select-option:hover {
+      background-color: var(--bg-oat);
+    }
+
+    .custom-select-option.is-selected {
+      background-color: #F6E6CE;
+      color: var(--accent-caramel-dark);
+      font-weight: 700;
+    }
+
+    .custom-select-option.is-other {
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1.5px dashed rgba(59, 46, 38, 0.25);
+      color: var(--accent-caramel-dark);
+      font-weight: 700;
+    }
+
+    .other-category-drawer {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background-color: var(--bg-oat);
+      border: 1.5px dashed var(--ink-espresso);
+      border-radius: var(--sketch-radius-sm);
+    }
+
+    .other-category-drawer label {
+      font-size: 0.82rem;
+      color: var(--accent-caramel-dark);
+      margin-bottom: 6px;
+    }
+
+    .other-category-drawer .form-control {
+      background-color: var(--bg-surface);
+    }
+
+    .input-icon-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon-wrap svg {
+      position: absolute;
+      left: 13px;
+      color: var(--ink-mocha);
+      pointer-events: none;
+    }
+
+    .input-icon-wrap .form-control {
+      padding-left: 38px;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 86px;
+    }
+
+    .star-selector {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background-color: var(--bg-paper);
+      border: 1.6px solid var(--ink-espresso);
+      padding: 8px 12px;
+      border-radius: var(--sketch-radius-sm);
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 1.45rem;
+      cursor: pointer;
+      color: #D2C6B4;
+      line-height: 1;
+      padding: 2px;
+      transition: color 0.15s, transform 0.15s;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.16) rotate(-6deg);
+    }
+
+    .star-btn.active {
+      color: var(--gold-ring);
+    }
+
+    .rating-label {
+      margin-left: auto;
+      font-family: 'Kalam', cursive;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink-espresso);
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn-submit {
+      flex: 2;
+      padding: 12px 18px;
+      background-color: var(--accent-caramel);
+      color: #FFF;
+      border: var(--sketch-border);
+      border-radius: var(--sketch-radius-sm);
+      box-shadow: var(--sketch-shadow-btn);
+      font-size: 0.94rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-caramel-dark);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 5px 0px var(--ink-espresso);
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 12px 16px;
+      background-color: var(--bg-oat);
+      color: var(--ink-espresso);
+      border: 1.6px solid var(--ink-espresso);
+      border-radius: var(--sketch-radius-sm);
+      box-shadow: 2px 3px 0px var(--ink-espresso);
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-cancel:hover {
+      background-color: var(--bg-oat-hover);
+      transform: translate(-1px, -1px);
+    }
+
+    .fade-enter-active,
+    .fade-leave-active {
+      transition: opacity 0.22s ease;
+    }
+
+    .fade-enter-from,
+    .fade-leave-to {
+      opacity: 0;
+    }
+
+    @media (max-width: 680px) {
+      .header {
+        padding: 32px 20px 24px;
+      }
+      .container {
+        padding: 0 20px;
+      }
+      .gallery-panel {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <!-- 手繪手札頁首 -->
+    <header class="header">
+      <div class="header-title-group">
+        <h1>咖啡&amp;甜點收藏展示</h1>
+        <p>精品咖啡與甜點巡禮 — 個人風味隨筆</p>
+        <span class="header-note">Coffee &amp; Pastry Sketchbook</span>
+      </div>
+
+      <button type="button" class="btn-add-trigger" @click="openCreateModal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        記錄新風味
+      </button>
+    </header>
+
+    <!-- 全幅畫報列表區 -->
+    <main class="container">
+      <section class="gallery-panel">
+        <!-- 頂部工具列 -->
+        <div class="gallery-toolbar">
+          <div class="toolbar-left">
+            <h2 class="panel-title">收藏列表</h2>
+            <div class="inline-stats">
+              <div class="stat-pill">
+                <span>收藏總數</span>
+                <strong>{{ totalCount }}</strong>
+                <span>筆</span>
+              </div>
+              <div class="stat-pill">
+                <span>平均推薦</span>
+                <strong>{{ averageRating }}</strong>
+                <span>/ 5.0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="btn-soft" @click="resetToSample">重置範例資料</button>
+            <button type="button" class="btn-soft" @click="clearAll">清空全部</button>
+          </div>
+        </div>
+
+        <!-- 分類篩選膠囊列 -->
+        <div class="filter-row">
+          <button
+            class="filter-tag"
+            :class="{ active: selectedCategory === '全部' }"
+            @click="selectedCategory = '全部'"
+          >
+            全部 ({{ items.length }})
+          </button>
+          <button
+            v-for="cat in availableCategories"
+            :key="cat"
+            class="filter-tag"
+            :class="{ active: selectedCategory === cat }"
+            @click="selectedCategory = cat"
+          >
+            {{ cat }} ({{ getCategoryCount(cat) }})
+          </button>
+        </div>
+
+        <!-- 卡片網格 -->
+        <div v-if="filteredItems.length > 0" class="cards-grid">
+          <article
+            v-for="item in filteredItems"
+            :key="item.id"
+            class="item-card"
+            :class="{ 'top-rated': item.rating >= 4.5 }"
+          >
+            <div class="card-img-wrap">
+              <img
+                :src="item.image || defaultImage"
+                :alt="item.name"
+                @error="handleImageError"
+              />
+              <span class="category-pill">{{ item.category }}</span>
+            </div>
+
+            <div class="card-body">
+              <div class="card-header-row">
+                <h3 class="card-title" :title="item.name">{{ item.name }}</h3>
+                <div class="card-actions">
+                  <button
+                    type="button"
+                    class="btn-icon-action"
+                    @click="openEditModal(item)"
+                    title="編輯此收藏"
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon-action is-delete"
+                    @click="removeItem(item.id)"
+                    title="刪除此收藏"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 固定高度介紹區：滑鼠移入顯示手型，點擊直接切換展開並可往下捲動 -->
+              <p
+                class="card-desc"
+                :class="item.isExpanded ? 'expanded' : 'clamped'"
+                @click="toggleExpand(item)"
+                :title="item.isExpanded ? '點擊收起介紹' : '點擊展開完整介紹'"
+              >
+                {{ item.description }}
+              </p>
+
+              <div class="card-footer">
+                <div class="card-stars" :title="'推薦程度：' + item.rating + ' 分'">
+                  <span v-for="n in 5" :key="n">{{ n <= Math.round(item.rating) ? '★' : '☆' }}</span>
+                  <span class="score-num">{{ Number(item.rating).toFixed(1) }}</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-soft"
+                  @click="toggleExpand(item)"
+                >
+                  {{ item.isExpanded ? '收起' : '顯示更多' }}
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 空資料提示 -->
+        <div v-else class="empty-state">
+          <h3>目前還沒有任何收藏項目</h3>
+          <p v-if="items.length === 0">點擊右上角「記錄新風味」，新增你的第一筆咖啡或甜點隨筆吧。</p>
+          <p v-else>「{{ selectedCategory }}」分類目前還沒有收藏項目。</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 新增 / 編輯共用彈窗 Modal -->
+    <transition name="fade">
+      <div v-if="isModalOpen" class="modal-backdrop" @click.self="closeModal">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>{{ editingItemId ? '編輯風味記錄' : '記錄新風味' }}</h2>
+            <button type="button" class="btn-modal-close" @click="closeModal" title="關閉">✕</button>
+          </div>
+
+          <form @submit.prevent="saveItem">
+            <div class="form-group">
+              <label for="item-name">項目名稱 <span class="required">*</span></label>
+              <input
+                id="item-name"
+                type="text"
+                class="form-control"
+                v-model.trim="form.name"
+                placeholder="例如：衣索比亞 耶加雪菲日曬"
+                required
+              />
+            </div>
+
+            <!-- 自訂圓角下拉選單 -->
+            <div class="form-group">
+              <label>分類 <span class="required">*</span></label>
+              <div class="custom-select-wrapper" ref="dropdownRef">
+                <div
+                  class="custom-select-trigger"
+                  :class="{ 'is-open': isDropdownOpen }"
+                  @click="toggleDropdown"
+                >
+                  <span v-if="form.categorySelect">
+                    {{ form.categorySelect === '__OTHER__' ? '其他（新增分類）' : form.categorySelect }}
+                  </span>
+                  <span v-else class="placeholder-text">請選擇分類</span>
+
+                  <span class="select-arrow">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </span>
+                </div>
+
+                <div v-if="isDropdownOpen" class="custom-select-menu">
+                  <div
+                    v-for="cat in availableCategories"
+                    :key="cat"
+                    class="custom-select-option"
+                    :class="{ 'is-selected': form.categorySelect === cat }"
+                    @click="selectCategory(cat)"
+                  >
+                    <span>{{ cat }}</span>
+                  </div>
+                  <div
+                    class="custom-select-option is-other"
+                    :class="{ 'is-selected': form.categorySelect === '__OTHER__' }"
+                    @click="selectCategory('__OTHER__')"
+                  >
+                    <span>其他（新增分類）</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 選到「其他」時展開新類別輸入框 -->
+              <div v-if="form.categorySelect === '__OTHER__'" class="other-category-drawer">
+                <label for="custom-category">新分類名稱 <span class="required">*</span></label>
+                <input
+                  id="custom-category"
+                  type="text"
+                  class="form-control"
+                  v-model.trim="form.customCategory"
+                  placeholder="輸入新的分類名稱..."
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- 圖片連結（含 Link Icon） -->
+            <div class="form-group">
+              <label for="item-image">圖片連結（選填）</label>
+              <div class="input-icon-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <input
+                  id="item-image"
+                  type="url"
+                  class="form-control"
+                  v-model.trim="form.image"
+                  placeholder="https://example.com/photo.jpg"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="item-desc">簡短介紹 <span class="required">*</span></label>
+              <textarea
+                id="item-desc"
+                class="form-control"
+                v-model.trim="form.description"
+                placeholder="寫下香氣層次、烘焙度或口感印象..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>推薦程度（4.5 分以上顯示金色外框）</label>
+              <div class="star-selector">
+                <button
+                  v-for="star in 5"
+                  :key="star"
+                  type="button"
+                  class="star-btn"
+                  :class="{ active: star <= form.rating }"
+                  @click="form.rating = star"
+                  :title="star + ' 顆星'"
+                >★</button>
+                <span class="rating-label">{{ form.rating }} / 5 分</span>
+              </div>
+            </div>
+
+            <div class="modal-footer-actions">
+              <button type="button" class="btn-cancel" @click="closeModal">取消</button>
+              <button type="submit" class="btn-submit">
+                {{ editingItemId ? '儲存變更' : '收錄至展示館' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </transition>
+  </div>
+
+  <script>
+    const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vue;
+
+    const STORAGE_KEY = 'vue_coffee_journal_items_v7';
+
+    const SAMPLE_DATA = [
+      {
+        id: 1,
+        name: '巴拿馬 翡翠莊園藝伎水洗',
+        category: '手沖單品',
+        image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80',
+        description: '入口帶有清雅的茉莉花香與佛手柑酸質，中段轉為白桃與蜂蜜的甜感，尾韻乾淨明亮且層次細膩，是手沖愛好者值得細品的經典風味。',
+        rating: 5,
+        isExpanded: false
+      },
+      {
+        id: 2,
+        name: '西西里檸檬氣泡冰美式',
+        category: '義式咖啡',
+        image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80',
+        description: '現榨綠檸檬汁搭配綿密氣泡水，頂層緩緩倒入中深焙義式濃縮咖啡，焦糖堅果香氣與清爽果酸交融，口感俐落消暑。',
+        rating: 4,
+        isExpanded: false
+      },
+      {
+        id: 3,
+        name: '波爾多經典香草可麗露',
+        category: '法式甜點',
+        image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80',
+        description: '使用傳統蜂蠟銅模高溫烘烤，外殼焦脆帶有淡淡焦糖微苦，內裡則是濕潤彈牙的蜂巢組織，散發香草莢與蘭姆酒香氣。',
+        rating: 5,
+        isExpanded: false
+      },
+      {
+        id: 4,
+        name: '宇治濃抹茶紅豆生乳捲',
+        category: '日式和菓子',
+        image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=800&q=80',
+        description: '嚴選京都宇治抹茶粉製作海綿蛋糕體，包裹十勝鮮奶油與蜜漬紅豆，茶香微苦回甘不甜膩，最適合搭配無糖手沖咖啡。',
+        rating: 4,
+        isExpanded: false
+      }
+    ];
+
+    createApp({
+      setup() {
+        const defaultCategories = ['手沖單品', '義式咖啡', '法式甜點', '日式和菓子'];
+        const defaultImage = 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80';
+
+        const items = ref([]);
+        const selectedCategory = ref('全部');
+
+        // 彈窗與編輯狀態控制
+        const isModalOpen = ref(false);
+        const editingItemId = ref(null);
+
+        const form = reactive({
+          name: '',
+          categorySelect: '',
+          customCategory: '',
+          image: '',
+          description: '',
+          rating: 5
+        });
+
+        const resetForm = () => {
+          form.name = '';
+          form.categorySelect = '';
+          form.customCategory = '';
+          form.image = '';
+          form.description = '';
+          form.rating = 5;
+        };
+
+        const openCreateModal = () => {
+          editingItemId.value = null;
+          resetForm();
+          isModalOpen.value = true;
+        };
+
+        const openEditModal = (item) => {
+          editingItemId.value = item.id;
+          form.name = item.name;
+          form.categorySelect = item.category;
+          form.customCategory = '';
+          form.image = item.image === defaultImage ? '' : item.image;
+          form.description = item.description;
+          form.rating = Number(item.rating);
+          isModalOpen.value = true;
+        };
+
+        const closeModal = () => {
+          isModalOpen.value = false;
+          isDropdownOpen.value = false;
+          editingItemId.value = null;
+        };
+
+        // 自訂下拉選單控制
+        const isDropdownOpen = ref(false);
+        const dropdownRef = ref(null);
+
+        const toggleDropdown = () => {
+          isDropdownOpen.value = !isDropdownOpen.value;
+        };
+
+        const selectCategory = (val) => {
+          form.categorySelect = val;
+          isDropdownOpen.value = false;
+        };
+
+        const handleGlobalClick = (event) => {
+          if (dropdownRef.value && !dropdownRef.value.contains(event.target)) {
+            isDropdownOpen.value = false;
+          }
+        };
+
+        const handleKeydown = (event) => {
+          if (event.key === 'Escape' && isModalOpen.value) {
+            closeModal();
+          }
+        };
+
+        onMounted(() => {
+          document.addEventListener('click', handleGlobalClick);
+          document.addEventListener('keydown', handleKeydown);
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            try {
+              items.value = JSON.parse(saved);
+            } catch (e) {
+              items.value = [...SAMPLE_DATA];
+            }
+          } else {
+            items.value = [...SAMPLE_DATA];
+          }
+        });
+
+        onUnmounted(() => {
+          document.removeEventListener('click', handleGlobalClick);
+          document.removeEventListener('keydown', handleKeydown);
+        });
+
+        watch(
+          items,
+          (newVal) => {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(newVal));
+          },
+          { deep: true }
+        );
+
+        const availableCategories = computed(() => {
+          const customCats = items.value.map((item) => item.category);
+          return Array.from(new Set([...defaultCategories, ...customCats]));
+        });
+
+        const filteredItems = computed(() => {
+          if (selectedCategory.value === '全部') {
+            return items.value;
+          }
+          return items.value.filter((item) => item.category === selectedCategory.value);
+        });
+
+        const totalCount = computed(() => items.value.length);
+
+        const averageRating = computed(() => {
+          if (items.value.length === 0) return '0.0';
+          const sum = items.value.reduce((acc, item) => acc + Number(item.rating), 0);
+          return (sum / items.value.length).toFixed(1);
+        });
+
+        const getCategoryCount = (cat) => {
+          return items.value.filter((item) => item.category === cat).length;
+        };
+
+        // 儲存（判斷新增或編輯）
+        const saveItem = () => {
+          const finalCategory =
+            form.categorySelect === '__OTHER__'
+              ? form.customCategory
+              : form.categorySelect;
+
+          if (!form.name || !finalCategory || !form.description) {
+            if (!form.categorySelect) {
+              isDropdownOpen.value = true;
+            }
+            return;
+          }
+
+          if (editingItemId.value !== null) {
+            const target = items.value.find((item) => item.id === editingItemId.value);
+            if (target) {
+              target.name = form.name;
+              target.category = finalCategory;
+              target.image = form.image || defaultImage;
+              target.description = form.description;
+              target.rating = Number(form.rating);
+            }
+          } else {
+            items.value.unshift({
+              id: Date.now(),
+              name: form.name,
+              category: finalCategory,
+              image: form.image || defaultImage,
+              description: form.description,
+              rating: Number(form.rating),
+              isExpanded: false
+            });
+          }
+
+          if (selectedCategory.value !== '全部' && selectedCategory.value !== finalCategory) {
+            selectedCategory.value = '全部';
+          }
+
+          resetForm();
+          closeModal();
+        };
+
+        const removeItem = (id) => {
+          items.value = items.value.filter((item) => item.id !== id);
+        };
+
+        const toggleExpand = (item) => {
+          item.isExpanded = !item.isExpanded;
+        };
+
+        const handleImageError = (event) => {
+          event.target.src = defaultImage;
+        };
+
+        const resetToSample = () => {
+          items.value = SAMPLE_DATA.map((item) => ({ ...item, isExpanded: false }));
+          selectedCategory.value = '全部';
+        };
+
+        const clearAll = () => {
+          items.value = [];
+          selectedCategory.value = '全部';
+        };
+
+        return {
+          items,
+          form,
+          selectedCategory,
+          isModalOpen,
+          editingItemId,
+          openCreateModal,
+          openEditModal,
+          closeModal,
+          isDropdownOpen,
+          dropdownRef,
+          toggleDropdown,
+          selectCategory,
+          defaultImage,
+          availableCategories,
+          filteredItems,
+          totalCount,
+          averageRating,
+          getCategoryCount,
+          saveItem,
+          removeItem,
+          toggleExpand,
+          handleImageError,
+          resetToSample,
+          clearAll
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
